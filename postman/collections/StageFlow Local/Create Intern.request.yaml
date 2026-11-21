@@ -1,0 +1,73 @@
+$kind: http-request
+url: "{{baseUrl}}/api/interns"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"firstName\": \"Sarah\",\r
+
+    \  \"lastName\": \"Amrani\",\r
+
+    \  \"email\": \"sarah.postman@example.com\",\r
+
+    \  \"phone\": \"0612345678\",\r
+
+    \  \"department\": \"Cybersecurity\",\r
+
+    \  \"university\": \"ENSET Mohammedia\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 201\", function(){\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response indicates success\", function(){\r
+
+      \    const response = pm.response.json();\r
+
+      \    pm.expect(response.success).to.eql(true);\r
+
+      \    pm.expect(response.data).to.exist;\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Created intern has the correct information\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(response.data.firstName).to.eql(\"Sarah\");\r
+
+      \    pm.expect(response.data.lastName).to.eql(\"Amrani\");\r
+
+      \    pm.expect(response.data.email).to.eql(\"sarah.postman@example.com\");\r
+
+      \    pm.expect(response.data.status).to.eql(\"ACTIVE\");\r
+
+      });\r
+
+      pm.test(\"Intern ID is returned and saved\", function () {\r
+
+      \    const response = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(response.data.id).to.be.a(\"string\").and.not.empty;\r
+
+      \r
+
+      \    pm.collectionVariables.set(\"internId\", response.data.id);\r
+
+      });"
+    language: text/javascript
+order: 1000

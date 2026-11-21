@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StageFlow Lite
+
+A lightweight internship management platform built with Next.js and TypeScript, designed to demonstrate modern software engineering and DevSecOps practices.
+
+## Overview
+
+StageFlow Lite is a web application designed to simplify internship management by centralizing information about interns, internships, and assigned tasks.
+
+The project follows a modular monolith architecture and is developed incrementally, with a strong focus on automation, containerization, continuous integration, security, and observability.
+
+## Technology Stack
+
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Next.js Route Handlers
+- **Database:** MongoDB
+- **ODM:** Mongoose
+- **Validation:** Zod
+- **Package Manager:** pnpm
+- **API Testing:** Postman
+
+## Core Features
+
+- Intern management
+- Internship management
+- Task management
+- Dashboard with management statistics
+- REST API endpoints
+- Database health check
+
+## Architecture
+
+StageFlow Lite uses a modular monolith architecture.
+
+The application is organized into feature modules. Each module separates its data models, validation schemas, repositories, services, and API routes.
+
+The frontend communicates with the backend through HTTP API endpoints, while the backend handles business logic and database operations.
+
+## Project Structure
+
+```text
+stageflow-lite/
+├── docs/
+├── postman/
+├── public/
+├── src/
+│   ├── app/
+│   │   └── api/
+│   ├── features/
+│   └── lib/
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- pnpm
+- MongoDB
+
+### Installation
+
+Clone the repository:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <REPOSITORY_URL>
+cd stageflow-lite
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Install dependencies:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create your local environment file:
 
-## Learn More
+```bash
+Copy-Item .env.example .env.local
+```
 
-To learn more about Next.js, take a look at the following resources:
+Configure the MongoDB connection in `.env.local`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/stageflow_lite
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Start the development server:
 
-## Deploy on Vercel
+```bash
+pnpm dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Build the application for production |
+| `pnpm start` | Start the production server |
+| `pnpm lint` | Run ESLint |
+
+## API Documentation
+
+API endpoints and example requests are documented in the `docs/API.md` file.
+
+Postman collections are available in the `postman/` directory.
+
+## DevSecOps Roadmap
+
+The project will progressively integrate:
+
+- Docker and Docker Compose
+- GitHub Actions for CI/CD
+- Static Application Security Testing (SAST)
+- Software Composition Analysis (SCA)
+- Secret detection
+- Container security scanning
+- Infrastructure as Code with Terraform
+- Configuration management with Ansible
+- Container orchestration with Kubernetes
+- Monitoring and observability with Prometheus and Grafana
+
+## Project Status
+
+**In development.**
+
+StageFlow Lite is an educational and portfolio project focused on applying DevOps and DevSecOps practices to a real application.
