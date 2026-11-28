@@ -83,3 +83,20 @@ jobs:
       # Run static application security testing
       - name: Run Semgrep scan
         run: semgrep scan --config auto --error
+
+  gitleaks:
+    name: Gitleaks Secret Detection
+    runs-on: ubuntu-latest
+
+    steps:
+      # Retrieve the repository source code and complete Git history
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+
+      # Scan the repository for exposed secrets
+      - name: Run Gitleaks scan
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
+        env:
+          GITLEAKS_ENABLE_COMMENTS: "false"
