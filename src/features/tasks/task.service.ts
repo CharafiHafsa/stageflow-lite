@@ -22,7 +22,11 @@ export class TaskServiceError extends Error {
   }
 }
 
-function serializeTask(task: any): TaskResponse {
+type TaskDocument = Awaited<
+  ReturnType<typeof taskRepository.findAll>
+>[number];
+
+function serializeTask(task: TaskDocument): TaskResponse {
   return {
     id: task._id.toString(),
     title: task.title,

@@ -1,0 +1,68 @@
+
+name: StageFlow Lite CI
+
+# Events that trigger the workflow
+on:
+  push:
+    branches:
+      - feature/ci-cd
+      - develop
+      - main
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+  workflow_dispatch:
+
+# Minimum permissions required by the workflow
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Code Quality and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Retrieve repository source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install the exact pnpm version used by the project
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+          run_install: false
+
+      # 3. Configure Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # 4. Install dependencies using the lockfile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 5. Check code quality
+      - name: Run ESLint
+        run: pnpm lint
+
+      # 6. Check TypeScript types
+      - name: TypeScript validation
+        run: pnpm exec tsc --noEmit
+
+      # 7. Build the Next.js application
+      - name: Build Next.js application
+        run: pnpm build
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/stageflow_lite
+          NEXT_TELEMETRY_DISABLED: 1
+
+      # 8. Validate Docker image build
+      - name: Build Docker image
+        run: docker build -t stageflow-lite:ci .
