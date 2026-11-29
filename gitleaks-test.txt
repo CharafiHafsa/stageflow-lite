@@ -1,1 +1,1 @@
-GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789
+GITHUB_TOKEN=ghp_wA9mK2pLxN4vRtQzY6bC8dEfGhJlM0oPq1rS
