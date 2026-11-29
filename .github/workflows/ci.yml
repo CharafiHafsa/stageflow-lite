@@ -5,7 +5,7 @@ name: StageFlow Lite CI
 on:
   push:
     branches:
-      - feature/ci-cd
+      - feature/devsecops
       - develop
       - main
 
@@ -28,18 +28,19 @@ jobs:
     steps:
       # 1. Retrieve repository source code
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
 
       # 2. Install the exact pnpm version used by the project
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
         with:
           version: 12.18.0
           run_install: false
 
       # 3. Configure Node.js
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: pnpm
@@ -66,3 +67,63 @@ jobs:
       # 8. Validate Docker image build
       - name: Build Docker image
         run: docker build -t stageflow-lite:ci .
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+
+    # Run Semgrep inside its official Docker image
+    container:
+      image: semgrep/semgrep
+
+    steps:
+      # Retrieve the repository source code
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      # Run static application security testing
+      - name: Run Semgrep scan
+        run: semgrep scan --config auto --error
+
+  gitleaks:
+    name: Gitleaks Secret Detection
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      # Retrieve the repository source code and complete Git history
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+
+      # Scan the repository for exposed secrets
+      - name: Run Gitleaks scan
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
+        env:
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_VERSION: "8.30.1"
+
+  gitleaks-history:
+    name: Gitleaks Full History Audit
+
+    # Only run for PRs targeting develop or main
+    if: github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'develop' || github.event.pull_request.base.ref == 'main')
+
+    runs-on: ubuntu-latest
+
+    steps:
+      # Retrieve all repository branches, tags and history
+      - name: Checkout complete Git history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+
+      # Scan all commits reachable from the fetched Git references
+      - name: Run full-history Gitleaks scan
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/path" \
+            -w /path \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+            git --redact --verbose --exit-code 2 --log-opts="--all" .
+            
