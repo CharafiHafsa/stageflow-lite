@@ -7,6 +7,7 @@ on:
     branches:
       - feature/devsecops
       - feature/trivy
+      - feature/trivy-image-scan
       - develop
       - main
 
@@ -68,6 +69,25 @@ jobs:
       # 8. Validate Docker image build
       - name: Build Docker image
         run: docker build -t stageflow-lite:ci .
+
+      # 9. Pull the pinned Trivy scanner image
+      - name: Pull pinned Trivy image
+        run: docker pull aquasec/trivy:0.76.2
+
+      # 10. Scan the docker image for vulnerabilities
+      - name: Scan Docker image with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.76.2 image \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+            --db-repository aquasec/trivy-db:2 \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+            --timeout 40m \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            stageflow-lite:ci
   semgrep:
     name: Semgrep SAST
     runs-on: ubuntu-latest
