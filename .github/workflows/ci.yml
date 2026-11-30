@@ -148,6 +148,7 @@ jobs:
             --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
             --timeout 40m \
             --scanners vuln,misconfig \
+            --include-dev-deps \
             --misconfig-scanners dockerfile \
             --severity HIGH,CRITICAL \
             --exit-code 1 \
