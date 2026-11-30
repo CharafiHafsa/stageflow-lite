@@ -145,6 +145,8 @@ jobs:
             -v "$GITHUB_WORKSPACE:/src" \
             -w /src \
             aquasec/trivy:0.76.2 fs \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+            --db-repository aquasec/trivy-db:2 \
             --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
             --timeout 40m \
             --scanners vuln,misconfig \
