@@ -5,10 +5,6 @@ name: StageFlow Lite CI
 on:
   push:
     branches:
-      - feature/devsecops
-      - feature/trivy
-      - feature/trivy-image-scan
-      - feature/ghcr-publishing
       - develop
       - main
 
