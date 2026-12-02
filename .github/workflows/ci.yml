@@ -8,6 +8,7 @@ on:
       - feature/devsecops
       - feature/trivy
       - feature/trivy-image-scan
+      - feature/ghcr-publishing
       - develop
       - main
 
@@ -175,3 +176,69 @@ jobs:
             --severity HIGH,CRITICAL \
             --exit-code 1 \
             .
+
+  publish:
+    name: Publish Docker Image to GHCR
+    needs:
+      - ci
+      - semgrep
+      - gitleaks
+      - trivy
+
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+
+    permissions:
+      contents: read
+      packages: write
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Prepare image metadata
+        id: image
+        run: |
+          {
+            echo "name=ghcr.io/${GITHUB_REPOSITORY,,}"
+            echo "sha_tag=sha-${GITHUB_SHA}"
+            echo "branch_tag=${GITHUB_REF_NAME}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build production Docker image
+        run: |
+          docker build \
+            -t "${{ steps.image.outputs.name }}:${{ steps.image.outputs.sha_tag }}" \
+            -t "${{ steps.image.outputs.name }}:${{ steps.image.outputs.branch_tag }}" \
+            .
+
+      - name: Pull pinned Trivy image
+        run: docker pull aquasec/trivy:0.76.2
+
+      - name: Scan production image with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:0.76.2 image \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+            --db-repository aquasec/trivy-db:2 \
+            --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+            --timeout 40m \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            "${{ steps.image.outputs.name }}:${{ steps.image.outputs.sha_tag }}"
+
+      - name: Login to GitHub Container Registry
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io \
+            -u "$GITHUB_ACTOR" \
+            --password-stdin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push Docker image to GHCR
+        run: |
+          docker push "${{ steps.image.outputs.name }}:${{ steps.image.outputs.sha_tag }}"
+          docker push "${{ steps.image.outputs.name }}:${{ steps.image.outputs.branch_tag }}"
