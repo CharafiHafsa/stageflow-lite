@@ -68,6 +68,36 @@ Check logs:
 docker compose -f compose.production.yaml \
   -p stageflow-production logs --tail=100 app
 ```
+## Validation Record
+
+The local production deployment workflow was tested on Ubuntu 24.04 (WSL2) using Docker Desktop.
+
+| Test | Result |
+|---|---|
+| Deployment of a commit-specific GHCR image | Passed |
+| Repeated deployment of the same image (idempotency) | Passed |
+| Application health verification | Passed |
+| Manual rollback to a previous image | Passed |
+| Automatic rollback after an injected Docker Compose startup failure | Passed |
+| MongoDB container preservation during application updates | Passed |
+| MongoDB named-volume persistence after container recreation | Passed |
+
+### Automatic rollback test
+
+A controlled failure was injected into the first Docker Compose `up` command using a temporary Docker CLI wrapper.
+
+The deployment script detected the failure and automatically restored the previously deployed image using its immutable registry digest.
+
+The rollback completed successfully, and the previous application returned to a healthy state.
+
+Final verification confirmed:
+
+- Application container: healthy.
+- Health endpoint: HTTP 200.
+- Database connection: successful.
+- MongoDB container: healthy and unchanged.
+
+**Test limitation:** Automatic rollback following an application health-check failure has not been independently tested. The validation above covers the Docker Compose startup-failure scenario.
 
 ## Persistence
 
