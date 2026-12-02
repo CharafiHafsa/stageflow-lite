@@ -56,7 +56,7 @@ export function handleApiError(error:unknown){
         {
             success:false,
             error:{
-                code:"INTERNAL_SERER_ERROR",
+                code: "INTERNAL_SERVER_ERROR",
                 message: "An unexpected error occurred",
             },
         },
