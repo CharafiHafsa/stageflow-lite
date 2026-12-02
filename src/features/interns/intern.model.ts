@@ -1,6 +1,5 @@
-import mongoose, { Schema, model, models, Model } from "mongoose";
+import  { Schema, model, models, Model } from "mongoose";
 import type { Intern } from "./intern.types";
-import { allRequiredBoundariesRendered } from "next/dist/server/app-render/instant-validation/boundary-tracking";
 
 const internSchema = new Schema<Intern>({
     firstName:{

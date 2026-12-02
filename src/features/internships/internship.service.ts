@@ -17,7 +17,10 @@ export class InternshipServiceError extends Error {
   }
 }
 
-function serializeInternship(internship: any): InternshipResponse {
+type InternshipDocument = Awaited<
+  ReturnType<typeof internshipRepository.findAll>
+>[number];
+function serializeInternship(internship: InternshipDocument): InternshipResponse {
   return {
     id: internship._id.toString(),
     title: internship.title,

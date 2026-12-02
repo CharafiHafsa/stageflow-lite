@@ -1,0 +1,30 @@
+
+# Git
+.git
+.gitignore
+
+# Dependencies
+node_modules
+.pnpm-store
+
+# Next.js build output
+.next
+out
+
+# Environment files
+.env*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Tests and coverage
+coverage
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode
+.idea

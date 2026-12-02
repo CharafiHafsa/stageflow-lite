@@ -1,28 +1,22 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
-  ArrowDownRight,
-  ArrowRight,
   ArrowUpRight,
   Bell,
   BriefcaseBusiness,
-  CheckCircle2,
   CheckSquare,
   ChevronDown,
   CircleHelp,
   Clock3,
   Command,
   LayoutDashboard,
-  Menu,
-  Plus,
   Search,
   Settings2,
   Users,
   Workflow,
-  X,
   Zap,
 } from "lucide-react";
 
@@ -922,11 +916,14 @@ export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  
 
+  useEffect(() => {
+  let cancelled = false;
+
+  const fetchData = async () => {
     try {
       const [internResponse, internshipResponse, taskResponse] =
         await Promise.all([
@@ -935,7 +932,11 @@ export default function Home() {
           fetch("/api/tasks"),
         ]);
 
-      if (!internResponse.ok || !internshipResponse.ok || !taskResponse.ok) {
+      if (
+        !internResponse.ok ||
+        !internshipResponse.ok ||
+        !taskResponse.ok
+      ) {
         throw new Error("One or more API requests failed.");
       }
 
@@ -949,22 +950,33 @@ export default function Home() {
         throw new Error("The API returned an unsuccessful response.");
       }
 
-      setInterns(internData.data);
-      setInternships(internshipData.data);
-      setTasks(taskData.data);
+      if (!cancelled) {
+        setInterns(internData.data);
+        setInternships(internshipData.data);
+        setTasks(taskData.data);
+        setError("");
+      }
     } catch (err) {
       console.error(err);
-      setError(
-        "We couldn't load your workspace data. Check your API and database connection."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+      if (!cancelled) {
+        setError(
+          "We couldn't load your workspace data. Check your API and database connection."
+        );
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  };
+
+  void fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, [reloadKey]);
 
   const pageContent = useMemo(() => {
     if (active === "interns") {
@@ -1000,7 +1012,11 @@ export default function Home() {
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#754247] bg-[#321F25] px-4 py-3">
               <p className="text-xs text-[#FF9DA3]">{error}</p>
               <button
-                onClick={() => void loadData()}
+                onClick={() => {
+  setLoading(true);
+  setError("");
+  setReloadKey((current) => current + 1);
+}}
                 className="text-xs font-semibold text-[#FFB7BB] underline"
               >
                 Retry
